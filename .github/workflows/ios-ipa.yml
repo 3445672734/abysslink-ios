@@ -34,6 +34,12 @@ jobs:
         working-directory: ios/AbyssLink
         run: xcodegen generate
 
+      - name: Inspect schemes
+        working-directory: ios/AbyssLink
+        run: |
+          xcodebuild -list -project AbyssLink.xcodeproj
+          xcodebuild -showBuildSettings -project AbyssLink.xcodeproj -scheme AbyssLink -sdk iphoneos 2>&1 | grep -E "PRODUCT_BUNDLE_IDENTIFIER|INFOPLIST_FILE|IPHONEOS_DEPLOYMENT_TARGET|SWIFT_VERSION" || true
+
       - name: Build (unsigned)
         working-directory: ios/AbyssLink
         run: |
@@ -67,6 +73,22 @@ jobs:
               echo "::error::$line"
             fi
           done
+
+      - name: Commit build log on failure
+        if: failure()
+        run: |
+          cd "$GITHUB_WORKSPACE"
+          mkdir -p ci-reports
+          cp ios/AbyssLink/build.log ci-reports/last-build.log 2>/dev/null || true
+          {
+            echo "run_id: $GITHUB_RUN_ID"
+            echo "sha: $GITHUB_SHA"
+          } > ci-reports/last-run.txt
+          git config user.name "ci-bot"
+          git config user.email "ci-bot@users.noreply.github.com"
+          git add ci-reports || true
+          git commit -m "ci: build log [skip ci]" || true
+          git push || true
 
       - name: Package unsigned IPA
         working-directory: ios/AbyssLink
