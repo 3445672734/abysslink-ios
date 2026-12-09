@@ -147,6 +147,9 @@ final class AppState: ObservableObject {
     @Published var detail: AppDetail?
     @Published var controlMode: ControlMode = .manual
     @Published var toast: RobotNotice?
+    @Published var crewMembers: [CrewMemberDraft]
+
+    private let crewStore = CrewStore()
 
     private var cancellables = Set<AnyCancellable>()
     private var lastGyroDirection: Direction?
@@ -156,6 +159,7 @@ final class AppState: ObservableObject {
         auth = AuthStore()
         settings = SettingsStore()
         logs = LogStore()
+        crewMembers = CrewStore().load()
         link = RobotLink(logStore: logs, settingsStore: settings)
         tilt = TiltSensor()
 
@@ -273,6 +277,15 @@ final class AppState: ObservableObject {
 
     func closeDetail() {
         detail = nil
+    }
+
+    func updateCrew(_ members: [CrewMemberDraft]) {
+        crewMembers = members
+        crewStore.save(members)
+    }
+
+    func resetCrew() {
+        updateCrew(CrewDefaults.members)
     }
 
     func select(_ tab: MainTab) {

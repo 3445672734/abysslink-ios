@@ -19,6 +19,8 @@ private struct CrewMember: Identifiable {
 struct CrewView: View {
     @EnvironmentObject private var app: AppState
 
+    @State private var showEditor = false
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
@@ -32,46 +34,38 @@ struct CrewView: View {
             .padding(.bottom, 120)
         }
         .scrollIndicators(.hidden)
+        .sheet(isPresented: $showEditor) {
+            CrewEditSheet()
+                .presentationDetents([.large])
+                .presentationBackground(.clear)
+        }
     }
 
     private var user: User { app.auth.currentUser ?? fallbackUser }
 
     private var members: [CrewMember] {
-        [
-            CrewMember(
-                id: "self",
-                name: user.nickname,
-                role: user.role,
-                status: "ON DECK",
-                accent: Palette.tidal,
-                quote: "让每一帧都有回执。",
-                duty: "App 架构、控制界面、TCP 链路与体感映射",
-                initial: user.initials,
-                isSelf: true
-            ),
-            CrewMember(
-                id: "qian",
-                name: "阿潜",
-                role: "嵌入式 / STM32",
-                status: "BUILDING",
-                accent: Palette.brass,
-                quote: "电机先转起来，再谈优雅。",
-                duty: "STM32 主控、WiFi 模块、电机驱动与串口协议桥",
-                initial: "潜",
-                isSelf: false
-            ),
-            CrewMember(
-                id: "man",
-                name: "小满",
-                role: "结构 / 硬件 / 装配",
-                status: "STANDBY",
-                accent: Palette.coral,
-                quote: "先量三遍，再下刀。",
-                duty: "车身结构、供电、接线与传感器安装调平",
-                initial: "满",
-                isSelf: false
-            ),
-        ]
+        app.crewMembers.enumerated().map { index, draft in
+            let displayName = draft.name.isEmpty ? user.nickname : draft.name
+            return CrewMember(
+                id: draft.id,
+                name: displayName,
+                role: draft.role,
+                status: draft.status,
+                accent: accentColor(index),
+                quote: "",
+                duty: draft.role,
+                initial: String(displayName.prefix(1)),
+                isSelf: index == 0
+            )
+        }
+    }
+
+    private func accentColor(_ index: Int) -> Color {
+        switch index {
+        case 0: return Palette.tidal
+        case 1: return Palette.brass
+        default: return Palette.coral
+        }
     }
 
     private var header: some View {
@@ -190,7 +184,23 @@ struct CrewView: View {
 
     private var roster: some View {
         VStack(alignment: .leading, spacing: 10) {
-            SectionLabel(text: "值班编组 / CREW ROSTER", trailing: "3 MEMBERS")
+            HStack(spacing: 8) {
+                SectionLabel(text: "值班编组 / CREW ROSTER", trailing: "\(members.count) MEMBERS")
+                Button {
+                    showEditor = true
+                } label: {
+                    HStack(spacing: 4) {
+                        AbyssGlyph(glyph: .edit, tint: Palette.brass, size: 11, strokeWidth: 1.4)
+                        Text("编辑")
+                            .font(Typo.labelSmall)
+                            .foregroundStyle(Palette.brass)
+                    }
+                    .padding(.horizontal, 9)
+                    .padding(.vertical, 5)
+                    .background { Capsule().fill(Palette.brass.opacity(0.10)) }
+                }
+                .buttonStyle(PressableStyle())
+            }
             GlassCard(cornerRadius: 24, dim: 0.67) {
                 VStack(spacing: 0) {
                     ForEach(Array(members.enumerated()), id: \.element.id) { index, member in
@@ -285,6 +295,88 @@ struct CrewView: View {
         let commands = app.logs.logs.filter(\.isCommand)
         let acked = commands.filter { $0.status == .acked }.count
         return commands.isEmpty ? 0 : acked * 100 / commands.count
+    }
+}
+
+// MARK: - 编队编辑
+
+struct CrewEditSheet: View {
+    @EnvironmentObject private var app: AppState
+    @Environment(\.dismiss) private var dismiss
+
+    @State private var drafts: [CrewMemberDraft] = []
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack {
+                Overline(text: "CREW / EDIT", color: Palette.brass)
+                Spacer()
+                Button { dismiss() } label: {
+                    AbyssGlyph(glyph: .close, tint: Palette.fog, size: 14, strokeWidth: 1.6)
+                }
+            }
+            Text("编辑值班编组")
+                .font(Typo.headlineMedium)
+                .foregroundStyle(Palette.bone)
+            Text("名字留空时显示当前操作员昵称；状态可写 ON DECK / BUILDING / STANDBY 之类。")
+                .font(Typo.sans(11))
+                .foregroundStyle(Palette.fogDeep)
+
+            ScrollView {
+                VStack(spacing: 14) {
+                    ForEach($drafts) { $draft in
+                        VStack(alignment: .leading, spacing: 9) {
+                            Overline(text: "成员 \(memberIndex(draft.id))", color: Palette.fogDeep)
+                            AbyssField(label: "姓名", placeholder: "留空则用当前操作员", value: $draft.name, error: nil)
+                            AbyssField(label: "分工", placeholder: "嵌入式 / STM32", value: $draft.role, error: nil)
+                            AbyssField(label: "状态", placeholder: "ON DECK", value: $draft.status, error: nil)
+                        }
+                        .padding(14)
+                        .background {
+                            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                .fill(Palette.bone.opacity(0.035))
+                        }
+                    }
+                }
+                .padding(.vertical, 2)
+            }
+
+            PrimaryActionButton(text: "保存编队", glyph: .check, action: save)
+            Button {
+                drafts = CrewDefaults.members
+            } label: {
+                Text("恢复默认三人")
+                    .font(Typo.sans(12))
+                    .foregroundStyle(Palette.fog)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 36)
+            }
+            .buttonStyle(PressableStyle())
+        }
+        .padding(22)
+        .background {
+            RoundedRectangle(cornerRadius: 28, style: .continuous)
+                .fill(.ultraThickMaterial)
+                .overlay {
+                    RoundedRectangle(cornerRadius: 28, style: .continuous).fill(Palette.ink.opacity(0.82))
+                }
+        }
+        .padding(.horizontal, 10)
+        .padding(.top, 12)
+        .onAppear { drafts = app.crewMembers }
+    }
+
+    private func memberIndex(_ id: String) -> String {
+        if let index = drafts.firstIndex(where: { $0.id == id }) {
+            return "\(index + 1)"
+        }
+        return "?"
+    }
+
+    private func save() {
+        app.updateCrew(drafts)
+        Haptics.success()
+        dismiss()
     }
 }
 

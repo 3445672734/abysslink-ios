@@ -14,6 +14,42 @@ enum Storage {
     static func file(_ name: String) -> URL { root.appendingPathComponent(name) }
 }
 
+// MARK: - 编队
+
+struct CrewMemberDraft: Codable, Identifiable, Equatable {
+    var id: String
+    var name: String
+    var role: String
+    var status: String
+}
+
+enum CrewDefaults {
+    static let members: [CrewMemberDraft] = [
+        CrewMemberDraft(id: "self", name: "", role: "App / 交互 / 链路", status: "ON DECK"),
+        CrewMemberDraft(id: "m2", name: "阿潜", role: "嵌入式 / STM32", status: "BUILDING"),
+        CrewMemberDraft(id: "m3", name: "小满", role: "结构 / 硬件 / 装配", status: "STANDBY"),
+    ]
+}
+
+final class CrewStore {
+    private let url = Storage.file("crew.json")
+
+    func load() -> [CrewMemberDraft] {
+        guard let data = try? Data(contentsOf: url),
+              let decoded = try? JSONDecoder().decode([CrewMemberDraft].self, from: data),
+              decoded.count == CrewDefaults.members.count else {
+            return CrewDefaults.members
+        }
+        return decoded
+    }
+
+    func save(_ members: [CrewMemberDraft]) {
+        if let data = try? JSONEncoder().encode(members) {
+            try? data.write(to: url, options: .atomic)
+        }
+    }
+}
+
 // MARK: - 设置
 
 final class SettingsStore: ObservableObject {
