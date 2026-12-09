@@ -1,0 +1,11 @@
+.DS_Store
+Thumbs.db
+
+# XcodeGen 生成物 / 构建产物
+*.xcodeproj
+ios/AbyssLink/build/
+ios/AbyssLink/Payload/
+ios/AbyssLink/*.ipa
+ios/AbyssLink/*.log
+xcuserdata/
+DerivedData/

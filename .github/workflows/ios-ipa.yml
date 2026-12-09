@@ -1,0 +1,80 @@
+name: Build iOS IPA
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "ios/**"
+      - ".github/workflows/ios-ipa.yml"
+
+jobs:
+  build-ipa:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Toolchain info
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+
+      - name: Install XcodeGen
+        run: |
+          if ! command -v xcodegen >/dev/null 2>&1; then
+            brew install xcodegen
+          fi
+          xcodegen --version
+
+      - name: Generate Xcode project
+        working-directory: ios/AbyssLink
+        run: xcodegen generate
+
+      - name: Build (unsigned)
+        working-directory: ios/AbyssLink
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project AbyssLink.xcodeproj \
+            -scheme AbyssLink \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination "generic/platform=iOS" \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            ONLY_ACTIVE_ARCH=NO \
+            build 2>&1 | tee build.log | tail -n 80
+
+      - name: Package unsigned IPA
+        working-directory: ios/AbyssLink
+        run: |
+          APP="build/Build/Products/Release-iphoneos/AbyssLink.app"
+          if [ ! -d "$APP" ]; then
+            echo "App bundle not found, dumping log tail"
+            tail -n 200 build.log
+            exit 1
+          fi
+          rm -rf Payload AbyssLink-unsigned.ipa
+          mkdir -p Payload
+          cp -R "$APP" Payload/
+          zip -qry AbyssLink-unsigned.ipa Payload
+          ls -lh AbyssLink-unsigned.ipa
+          unzip -l AbyssLink-unsigned.ipa | tail -n 12
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: AbyssLink-unsigned-ipa
+          path: ios/AbyssLink/AbyssLink-unsigned.ipa
+          if-no-files-found: error
+
+      - name: Upload build log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: ios/AbyssLink/build.log
+          if-no-files-found: ignore
