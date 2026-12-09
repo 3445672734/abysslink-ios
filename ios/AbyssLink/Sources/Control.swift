@@ -271,6 +271,10 @@ final class AppState: ObservableObject {
         self.detail = detail
     }
 
+    func closeDetail() {
+        detail = nil
+    }
+
     func select(_ tab: MainTab) {
         self.tab = tab
         detail = nil

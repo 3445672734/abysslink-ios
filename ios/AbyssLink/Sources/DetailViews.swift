@@ -5,7 +5,6 @@ import UIKit
 
 struct EditProfileView: View {
     @EnvironmentObject private var app: AppState
-    @Environment(\.dismiss) private var dismiss
 
     @State private var nickname = ""
     @State private var phone = ""
@@ -24,7 +23,7 @@ struct EditProfileView: View {
             overline: "PROFILE / EDIT",
             title: "我的资料",
             subtitle: "昵称、联系方式与编队署名都会写进小组身份卡，也会出现在航迹导出里。",
-            onBack: { dismiss() }
+            onBack: { app.closeDetail() }
         ) {
             AbyssField(label: "显示名 / CALLSIGN", placeholder: "最多 16 个字符", value: $nickname, error: error, contentType: .nickname)
             AbyssField(label: "手机号 / PHONE", placeholder: "11 位中国大陆手机号", value: $phone, error: nil, keyboard: .numberPad, contentType: .telephoneNumber)
@@ -80,7 +79,6 @@ struct EditProfileView: View {
 
 struct DeviceView: View {
     @EnvironmentObject private var app: AppState
-    @Environment(\.dismiss) private var dismiss
 
     @State private var mode: LinkMode = .simulator
     @State private var ip = "192.168.4.1"
@@ -92,7 +90,7 @@ struct DeviceView: View {
             overline: "LINK / TCP",
             title: "设备与链路",
             subtitle: "ABYSS-LINK/1 是 UTF-8 行协议，一帧一行，用竖线分隔。手机接入机器人 WiFi 模块的热点后即可直连。",
-            onBack: { dismiss() }
+            onBack: { app.closeDetail() }
         ) {
             HStack(spacing: 8) {
                 ForEach([LinkMode.simulator, LinkMode.tcp], id: \.self) { option in
@@ -208,14 +206,13 @@ struct DeviceView: View {
 
 struct PreferencesView: View {
     @EnvironmentObject private var app: AppState
-    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         DetailScaffold(
             overline: "SYSTEM / FEEDBACK",
             title: "触感与声效",
             subtitle: "这些偏好只影响本机反馈。安全看门狗与急停逻辑始终生效，不会被关闭。",
-            onBack: { dismiss() }
+            onBack: { app.closeDetail() }
         ) {
             SectionLabel(text: "触觉 / HAPTICS")
             GlassCard(cornerRadius: 22, dim: 0.67) {
@@ -330,7 +327,6 @@ struct PreferencesView: View {
 
 struct SecurityView: View {
     @EnvironmentObject private var app: AppState
-    @Environment(\.dismiss) private var dismiss
 
     @State private var oldPassword = ""
     @State private var newPassword = ""
@@ -352,7 +348,7 @@ struct SecurityView: View {
             overline: "SECURITY / LOCAL SESSION",
             title: "隐私与安全",
             subtitle: "密码不会被明文保存：本机使用 PBKDF2-SHA256 加盐摘要，验证码只存活于内存。",
-            onBack: { dismiss() }
+            onBack: { app.closeDetail() }
         ) {
             GlassCard(cornerRadius: 22, dim: 0.66) {
                 VStack(alignment: .leading, spacing: 10) {
@@ -478,7 +474,6 @@ struct SecurityView: View {
 
 struct StorageView: View {
     @EnvironmentObject private var app: AppState
-    @Environment(\.dismiss) private var dismiss
 
     @State private var showClear = false
     @State private var showRemoveAvatar = false
@@ -493,7 +488,7 @@ struct StorageView: View {
             overline: "LOCAL DATA / STORAGE",
             title: "数据与存储",
             subtitle: "账号与航迹都保存在本机 Application Support 目录，不经过云端。",
-            onBack: { dismiss() }
+            onBack: { app.closeDetail() }
         ) {
             SectionLabel(text: "导出与快照 / EXPORT")
             GlassCard(cornerRadius: 21, dim: 0.69) {
