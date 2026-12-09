@@ -86,8 +86,8 @@ struct SplashView: View {
                         let inner = radius
                         let outer = radius - (major ? 9 : 4)
                         var tick = Path()
-                        tick.move(to: CGPoint(x: center.x + cos(angle) * inner, y: center.y + sin(angle) * inner))
-                        tick.addLine(to: CGPoint(x: center.x + cos(angle) * outer, y: center.y + sin(angle) * outer))
+                        tick.move(to: CGPoint(x: center.x + CGFloat(dcos(angle)) * inner, y: center.y + CGFloat(dsin(angle)) * inner))
+                        tick.addLine(to: CGPoint(x: center.x + CGFloat(dcos(angle)) * outer, y: center.y + CGFloat(dsin(angle)) * outer))
                         context.stroke(
                             tick,
                             with: .color(major ? Palette.brass.opacity(0.5) : Palette.bone.opacity(0.12)),

@@ -183,8 +183,10 @@ struct DriveView: View {
             let major = index % 6 == 0
             let inner = radius - (major ? 10 : 5)
             var tick = Path()
-            tick.move(to: CGPoint(x: center.x + cos(angle) * inner, y: center.y + sin(angle) * inner))
-            tick.addLine(to: CGPoint(x: center.x + cos(angle) * radius, y: center.y + sin(angle) * radius))
+            let cosA = CGFloat(dcos(angle))
+            let sinA = CGFloat(dsin(angle))
+            tick.move(to: CGPoint(x: center.x + cosA * inner, y: center.y + sinA * inner))
+            tick.addLine(to: CGPoint(x: center.x + cosA * radius, y: center.y + sinA * radius))
             let color = major ? Palette.brass.opacity(0.42) : Palette.bone.opacity(0.10)
             context.stroke(tick, with: .color(color), lineWidth: 0.9)
         }

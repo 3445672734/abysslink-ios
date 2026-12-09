@@ -79,8 +79,8 @@ struct LiquidBackground: View {
                         drawGlow(
                             canvas: &canvas,
                             center: CGPoint(
-                                x: canvasSize.width * 0.28 + sin(time * 0.09) * 26 + dragOffset.width * 0.10,
-                                y: canvasSize.height * 0.20 + cos(time * 0.07) * 22 + dragOffset.height * 0.08
+                                x: canvasSize.width * 0.28 + CGFloat(dsin(time * 0.09)) * 26 + dragOffset.width * 0.10,
+                                y: canvasSize.height * 0.20 + CGFloat(dcos(time * 0.07)) * 22 + dragOffset.height * 0.08
                             ),
                             radius: canvasSize.width * 0.72,
                             color: Palette.tidal.opacity(0.16)
@@ -88,8 +88,8 @@ struct LiquidBackground: View {
                         drawGlow(
                             canvas: &canvas,
                             center: CGPoint(
-                                x: canvasSize.width * 0.80 + cos(time * 0.08) * 30 + dragOffset.width * -0.06,
-                                y: canvasSize.height * 0.34 + sin(time * 0.06) * 24
+                                x: canvasSize.width * 0.80 + CGFloat(dcos(time * 0.08)) * 30 + dragOffset.width * -0.06,
+                                y: canvasSize.height * 0.34 + CGFloat(dsin(time * 0.06)) * 24
                             ),
                             radius: canvasSize.width * 0.62,
                             color: Palette.brass.opacity(0.11)
@@ -97,8 +97,8 @@ struct LiquidBackground: View {
                         drawGlow(
                             canvas: &canvas,
                             center: CGPoint(
-                                x: canvasSize.width * 0.45 + sin(time * 0.05) * 34,
-                                y: canvasSize.height * 0.86 + cos(time * 0.09) * 20 + dragOffset.height * -0.05
+                                x: canvasSize.width * 0.45 + CGFloat(dsin(time * 0.05)) * 34,
+                                y: canvasSize.height * 0.86 + CGFloat(dcos(time * 0.09)) * 20 + dragOffset.height * -0.05
                             ),
                             radius: canvasSize.width * 0.85,
                             color: Palette.tidalDeep.opacity(0.20)
