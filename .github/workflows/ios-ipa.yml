@@ -48,16 +48,22 @@ jobs:
             ONLY_ACTIVE_ARCH=NO \
             build 2>&1 | tee build.log | tail -n 80
 
-      - name: Dump compile errors to summary
+      - name: Dump compile errors
         if: failure()
         working-directory: ios/AbyssLink
         run: |
+          ERRORS=$(grep -E "error:" build.log | head -n 60 || true)
           {
-            echo "## 编译错误（前 80 行）"
+            echo "## 编译错误"
             echo '```'
-            grep -E "error:|BUILD FAILED|The following build commands failed" build.log | head -n 80 || echo "no error lines matched"
+            echo "$ERRORS"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+          echo "$ERRORS" | while IFS= read -r line; do
+            if [ -n "$line" ]; then
+              echo "::error::$line"
+            fi
+          done
 
       - name: Package unsigned IPA
         working-directory: ios/AbyssLink
