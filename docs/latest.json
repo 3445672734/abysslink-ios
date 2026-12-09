@@ -1,8 +1,8 @@
 {
   "version": "1.0.0",
-  "build": 0,
-  "size": 0,
-  "sha256": "",
-  "builtAt": "",
+  "build": 11,
+  "size": 1133774,
+  "sha256": "2dacc5f38857f3b9183e1b6288af7a5803fb657155c37055fafdbcb49e543d3a",
+  "builtAt": "2026-12-09T13:33:50Z",
   "download": "https://github.com/3445672734/abysslink-ios/releases/download/ios-latest/AbyssLink-unsigned.ipa"
 }
