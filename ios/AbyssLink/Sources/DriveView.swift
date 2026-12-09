@@ -136,89 +136,97 @@ struct DriveView: View {
 
     private var controlDisc: some View {
         ZStack {
-            Canvas { context, size in
-                let center = CGPoint(x: size.width / 2, y: size.height / 2)
-                let radius = min(size.width, size.height) / 2 - 6
-                var outer = Path()
-                outer.addEllipse(in: CGRect(
-                    x: center.x - radius,
-                    y: center.y - radius,
-                    width: radius * 2,
-                    height: radius * 2
-                ))
-                context.stroke(outer, with: .color(Palette.bone.opacity(0.10)), lineWidth: 1)
-
-                for index in 0..<48 {
-                    let angle = Double(index) * .pi * 2 / 48 - .pi / 2
-                    let major = index % 6 == 0
-                    let inner = radius - (major ? 10 : 5)
-                    var tick = Path()
-                    tick.move(to: CGPoint(x: center.x + cos(angle) * inner, y: center.y + sin(angle) * inner))
-                    tick.addLine(to: CGPoint(x: center.x + cos(angle) * radius, y: center.y + sin(angle) * radius))
-                    context.stroke(
-                        tick,
-                        with: .color(major ? Palette.brass.opacity(0.42) : Palette.bone.opacity(0.10)),
-                        lineWidth: 0.9
-                    )
-                }
-
-                var innerRing = Path()
-                innerRing.addEllipse(in: CGRect(
-                    x: center.x - radius * 0.42,
-                    y: center.y - radius * 0.42,
-                    width: radius * 0.84,
-                    height: radius * 0.84
-                ))
-                context.fill(innerRing, with: .color(Palette.ink.opacity(0.55)))
-                context.stroke(innerRing, with: .color(Palette.bone.opacity(0.07)), lineWidth: 1)
-
-                if let active = link.state.activeDirection {
-                    let angle: Double
-                    switch active {
-                    case .forward: angle = -.pi / 2
-                    case .backward: angle = .pi / 2
-                    case .left: angle = .pi
-                    case .right: angle = 0
-                    }
-                    var arc = Path()
-                    arc.addArc(
-                        center: center,
-                        radius: radius - 16,
-                        startAngle: .radians(angle - 0.32),
-                        endAngle: .radians(angle + 0.32),
-                        clockwise: false
-                    )
-                    context.stroke(arc, with: .color(Palette.tidal), style: StrokeStyle(lineWidth: 3, lineCap: .round))
-                }
-            }
-            .frame(height: 292)
-
+            discPlate
             discButton(.forward, glyph: .arrowUp, move: CGSize(width: 0, height: -96))
             discButton(.backward, glyph: .arrowDown, move: CGSize(width: 0, height: 96))
             discButton(.left, glyph: .arrowLeft, move: CGSize(width: -96, height: 0))
             discButton(.right, glyph: .arrowRight, move: CGSize(width: 96, height: 0))
-
-            VStack(spacing: 2) {
-                Text(link.state.activeDirection?.shortLabel ?? "停")
-                    .font(Typo.headlineMedium)
-                    .foregroundStyle(link.state.activeDirection == nil ? Palette.fogDeep : Palette.bone)
-                Text("\(link.state.isConnected ? link.state.speedPercent : 0)%")
-                    .font(Typo.mono(12))
-                    .foregroundStyle(Palette.brass)
-            }
+            discCenter
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 4)
     }
 
+    private var discPlate: some View {
+        Canvas { context, size in
+            drawDisc(&context, size: size)
+        }
+        .frame(height: 292)
+    }
+
+    private var discCenter: some View {
+        VStack(spacing: 2) {
+            Text(link.state.activeDirection?.shortLabel ?? "停")
+                .font(Typo.headlineMedium)
+                .foregroundStyle(link.state.activeDirection == nil ? Palette.fogDeep : Palette.bone)
+            Text("\(link.state.isConnected ? link.state.speedPercent : 0)%")
+                .font(Typo.mono(12))
+                .foregroundStyle(Palette.brass)
+        }
+    }
+
+    private func drawDisc(_ context: inout GraphicsContext, size: CGSize) {
+        let center = CGPoint(x: size.width / 2, y: size.height / 2)
+        let radius = min(size.width, size.height) / 2 - 6
+
+        var outer = Path()
+        outer.addEllipse(in: CGRect(
+            x: center.x - radius,
+            y: center.y - radius,
+            width: radius * 2,
+            height: radius * 2
+        ))
+        context.stroke(outer, with: .color(Palette.bone.opacity(0.10)), lineWidth: 1)
+
+        for index in 0..<48 {
+            let angle = Double(index) * .pi * 2 / 48 - .pi / 2
+            let major = index % 6 == 0
+            let inner = radius - (major ? 10 : 5)
+            var tick = Path()
+            tick.move(to: CGPoint(x: center.x + cos(angle) * inner, y: center.y + sin(angle) * inner))
+            tick.addLine(to: CGPoint(x: center.x + cos(angle) * radius, y: center.y + sin(angle) * radius))
+            let color = major ? Palette.brass.opacity(0.42) : Palette.bone.opacity(0.10)
+            context.stroke(tick, with: .color(color), lineWidth: 0.9)
+        }
+
+        var innerRing = Path()
+        innerRing.addEllipse(in: CGRect(
+            x: center.x - radius * 0.42,
+            y: center.y - radius * 0.42,
+            width: radius * 0.84,
+            height: radius * 0.84
+        ))
+        context.fill(innerRing, with: .color(Palette.ink.opacity(0.55)))
+        context.stroke(innerRing, with: .color(Palette.bone.opacity(0.07)), lineWidth: 1)
+
+        if let active = link.state.activeDirection {
+            drawActiveArc(&context, center: center, radius: radius, direction: active)
+        }
+    }
+
+    private func drawActiveArc(_ context: inout GraphicsContext, center: CGPoint, radius: CGFloat, direction: Direction) {
+        let angle: Double
+        switch direction {
+        case .forward: angle = -.pi / 2
+        case .backward: angle = .pi / 2
+        case .left: angle = .pi
+        case .right: angle = 0
+        }
+        var arc = Path()
+        arc.addArc(
+            center: center,
+            radius: radius - 16,
+            startAngle: .radians(angle - 0.32),
+            endAngle: .radians(angle + 0.32),
+            clockwise: false
+        )
+        context.stroke(arc, with: .color(Palette.tidal), style: StrokeStyle(lineWidth: 3, lineCap: .round))
+    }
+
     private func discButton(_ direction: Direction, glyph: Glyph, move: CGSize) -> some View {
         let active = link.state.activeDirection == direction
         return ZStack {
-            Circle()
-                .fill(active ? Palette.tidal.opacity(0.20) : Palette.bone.opacity(0.05))
-                .overlay {
-                    Circle().stroke(active ? Palette.tidal.opacity(0.6) : Palette.bone.opacity(0.10), lineWidth: 1)
-                }
+            discFace(active: active)
             AbyssGlyph(
                 glyph: glyph,
                 tint: active ? Palette.tidal : Palette.boneDim,
@@ -235,6 +243,16 @@ struct DriveView: View {
                 .onEnded { _ in stopPress() }
         )
         .accessibilityLabel(direction.label)
+    }
+
+    private func discFace(active: Bool) -> some View {
+        let fillColor = active ? Palette.tidal.opacity(0.20) : Palette.bone.opacity(0.05)
+        let strokeColor = active ? Palette.tidal.opacity(0.6) : Palette.bone.opacity(0.10)
+        return Circle()
+            .fill(fillColor)
+            .overlay {
+                Circle().stroke(strokeColor, lineWidth: 1)
+            }
     }
 
     private var telemetryRow: some View {

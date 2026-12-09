@@ -84,10 +84,10 @@ final class LogStore: ObservableObject {
     func systemLog(sessionId: Int, text: String, status: LogStatus = .info, response: String? = nil) -> CommandLog {
         record(CommandLog(
             sessionId: sessionId,
+            kind: status == .error ? .error : .system,
             command: text,
             response: response,
-            status: status,
-            kind: status == .error ? .error : .system
+            status: status
         ))
     }
 

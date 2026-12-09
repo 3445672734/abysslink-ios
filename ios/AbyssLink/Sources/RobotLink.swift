@@ -214,18 +214,6 @@ final class SimulatedTransport: RobotTransport {
 
 // MARK: - 串行发送队列（保证 前进/停止 不乱序）
 
-actor FrameQueue {
-    private var chain: Task<Void, Never> = Task {}
-
-    func enqueue(_ operation: @escaping @Sendable () async -> Void) {
-        let previous = chain
-        chain = Task {
-            await previous.value
-            await operation()
-        }
-    }
-}
-
 // MARK: - 机器人链路
 
 private enum LinkTiming {
@@ -244,7 +232,8 @@ final class RobotLink: ObservableObject {
     private let settingsStore: SettingsStore
 
     private var transport: RobotTransport?
-    private let sender = FrameQueue()
+    /// 所有出站帧在这里串成一条链：MainActor 上同步追加，天然保序。
+    private var sendChain: Task<Void, Never> = Task {}
 
     private var sessionId = 0
     private var sessionSeq = 0
@@ -481,6 +470,14 @@ final class RobotLink: ObservableObject {
         enqueue(frame: RobotProtocol.stopFrame(seq: seq), seq: seq, direction: nil, speed: 0)
     }
 
+    private func enqueueSerial(_ operation: @escaping @Sendable () async -> Void) {
+        let previous = sendChain
+        sendChain = Task {
+            await previous.value
+            await operation()
+        }
+    }
+
     private func enqueue(frame: String, seq: Int, direction: Direction?, speed: Int) {
         guard sessionId != 0 else { return }
         let sid = sessionId
@@ -497,7 +494,7 @@ final class RobotLink: ObservableObject {
         ))
         pending[seq] = (logId: saved.id, sentAt: Date())
 
-        sender.enqueue { [weak self] in
+        enqueueSerial { [weak self] in
             guard let self else { return }
             guard let transport = await self.transport else {
                 await MainActor.run {
