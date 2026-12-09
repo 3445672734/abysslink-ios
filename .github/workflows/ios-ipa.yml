@@ -125,6 +125,30 @@ jobs:
             --notes "未签名 IPA。用 Sideloadly / AltStore 以个人 Apple ID 签名后安装；免费签名 7 天有效。" \
             --latest
 
+      - name: Update download manifest
+        if: success()
+        run: |
+          cd "$GITHUB_WORKSPACE"
+          IPA=ios/AbyssLink/AbyssLink-unsigned.ipa
+          SHA=$(shasum -a 256 "$IPA" | awk '{print $1}')
+          SIZE=$(stat -f%z "$IPA")
+          BUILT=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          cat > docs/latest.json <<EOF
+          {
+            "version": "1.0.0",
+            "build": ${GITHUB_RUN_NUMBER},
+            "size": ${SIZE},
+            "sha256": "${SHA}",
+            "builtAt": "${BUILT}",
+            "download": "https://github.com/${GITHUB_REPOSITORY}/releases/download/ios-latest/AbyssLink-unsigned.ipa"
+          }
+          EOF
+          git config user.name "ci-bot"
+          git config user.email "ci-bot@users.noreply.github.com"
+          git add docs/latest.json
+          git commit -m "chore: update download manifest [skip ci]" || true
+          git push || true
+
       - name: Upload build log on failure
         if: failure()
         uses: actions/upload-artifact@v4

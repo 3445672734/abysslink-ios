@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>池鱼潜航 · 下载与更新</title>
+<style>
+  :root {
+    --ink: #08090a;
+    --card: #14171a;
+    --bone: #f2eee4;
+    --bone-dim: #c8c3b9;
+    --fog: #979a9c;
+    --fog-deep: #74777a;
+    --brass: #d6b36a;
+    --tidal: #77d7c5;
+    --coral: #ff7162;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background:
+      radial-gradient(60vw 60vw at 20% 8%, rgba(119,215,197,.16), transparent 70%),
+      radial-gradient(50vw 50vw at 85% 30%, rgba(214,179,106,.12), transparent 70%),
+      radial-gradient(70vw 70vw at 45% 95%, rgba(44,114,106,.18), transparent 70%),
+      var(--ink);
+    color: var(--bone);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+    padding: 28px 18px 64px;
+  }
+  .wrap { max-width: 460px; margin: 0 auto; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 7px;
+    font-size: 11px; letter-spacing: 1.4px; color: var(--brass);
+    text-transform: uppercase;
+  }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--tidal); box-shadow: 0 0 10px var(--tidal); }
+  h1 { font-size: 30px; font-weight: 300; letter-spacing: .5px; margin: 12px 0 6px; }
+  .sub { color: var(--fog); font-size: 13px; line-height: 1.6; margin: 0 0 22px; }
+  .card {
+    background: linear-gradient(180deg, rgba(255,255,255,.055), rgba(255,255,255,.02));
+    border: 1px solid rgba(255,255,255,.09);
+    border-radius: 22px;
+    padding: 18px;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    margin-bottom: 14px;
+  }
+  .row { display: flex; justify-content: space-between; align-items: baseline; padding: 7px 0; font-size: 13px; }
+  .row + .row { border-top: 1px solid rgba(255,255,255,.05); }
+  .k { color: var(--fog-deep); font-size: 11px; letter-spacing: 1px; }
+  .v { color: var(--bone-dim); font-variant-numeric: tabular-nums; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+  .v.hi { color: var(--brass); }
+  a.btn {
+    display: flex; align-items: center; justify-content: center; gap: 9px;
+    height: 54px; border-radius: 16px; text-decoration: none;
+    background: var(--bone); color: #121314;
+    font-size: 15px; font-weight: 600;
+    margin-top: 4px;
+  }
+  a.btn:active { transform: scale(.98); }
+  a.ghost {
+    display: flex; align-items: center; justify-content: center;
+    height: 46px; border-radius: 14px; text-decoration: none;
+    border: 1px solid rgba(255,255,255,.14); color: var(--bone-dim); font-size: 13px;
+    margin-top: 10px;
+  }
+  h2 { font-size: 12px; letter-spacing: 1.6px; color: var(--fog-deep); font-weight: 500; margin: 26px 0 10px; }
+  ol { margin: 0; padding-left: 20px; color: var(--fog); font-size: 13px; line-height: 1.9; }
+  ol b { color: var(--bone-dim); font-weight: 500; }
+  .note { color: var(--fog-deep); font-size: 11px; line-height: 1.8; margin-top: 14px; }
+  .warn { color: var(--coral); }
+  .sha { word-break: break-all; }
+  footer { margin-top: 30px; text-align: center; color: var(--fog-deep); font-size: 10px; letter-spacing: 1.4px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="badge"><span class="dot"></span>POOL FISH LAB / OTA</div>
+  <h1>池鱼潜航</h1>
+  <p class="sub">移动机器人控制终端 · iOS 版下载与更新<br/>页面永远指向最新一次构建，收藏这一页就行。</p>
+
+  <div class="card" id="meta">
+    <div class="row"><span class="k">版本 / VERSION</span><span class="v hi" id="version">读取中…</span></div>
+    <div class="row"><span class="k">构建 / BUILD</span><span class="v" id="build">—</span></div>
+    <div class="row"><span class="k">大小 / SIZE</span><span class="v" id="size">—</span></div>
+    <div class="row"><span class="k">构建时间 / BUILT</span><span class="v" id="built">—</span></div>
+    <div class="row"><span class="k">SHA256</span><span class="v sha" id="sha">—</span></div>
+  </div>
+
+  <a class="btn" id="download" href="https://github.com/3445672734/abysslink-ios/releases/download/ios-latest/AbyssLink-unsigned.ipa">
+    下载最新 IPA
+  </a>
+  <a class="ghost" href="https://github.com/3445672734/abysslink-ios/releases">查看历史版本</a>
+
+  <h2>安装步骤 / INSTALL</h2>
+  <ol>
+    <li>电脑装 <b>iTunes</b>（微软商店版）与 <b>Sideloadly</b>，数据线连 iPhone 并点「信任」。</li>
+    <li>Sideloadly 里把下载好的 IPA 拖进去，填自己的 <b>Apple ID</b>，点 Start。</li>
+    <li>手机：设置 → 通用 → <b>VPN 与设备管理</b> → 信任你的开发者证书。</li>
+    <li>打开「池鱼潜航」，用演示账号 <b>yuyu / 123456</b> 登录。</li>
+  </ol>
+  <p class="note">
+    免费 Apple ID 签名的包 <span class="warn">7 天过期</span>，到期用 Sideloadly 重签一次即可；数据不会丢。<br/>
+    更新方式同上——下载新包重新签一次，会覆盖旧版本并保留账号与航迹。
+  </p>
+
+  <footer>DIVE SAFE · COME BACK</footer>
+</div>
+
+<script>
+(async () => {
+  const fallback = {
+    version: "1.0.0",
+    build: "—",
+    sizeText: "—",
+    builtAt: "—",
+    sha256: "—"
+  };
+  let data = fallback;
+  try {
+    const res = await fetch("./latest.json", { cache: "no-store" });
+    if (res.ok) data = { ...fallback, ...(await res.json()) };
+  } catch (e) {
+    /* 本地直接打开时没有 manifest，保留占位 */
+  }
+  const set = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
+  set("version", data.version || "1.0.0");
+  set("build", data.build ? "#" + data.build : "—");
+  const bytes = Number(data.size || 0);
+  set("size", bytes ? (bytes / 1024).toFixed(0) + " KB" : "—");
+  if (data.builtAt) {
+    const d = new Date(data.builtAt);
+    set("built", isNaN(d.getTime()) ? data.builtAt : d.toLocaleString("zh-CN", { hour12: false }));
+  }
+  if (data.sha256) set("sha", data.sha256.slice(0, 16) + "…");
+  if (data.download) document.getElementById("download").href = data.download;
+})();
+</script>
+</body>
+</html>
