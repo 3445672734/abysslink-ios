@@ -238,7 +238,7 @@ struct DriveView: View {
         .scaleEffect(active ? 0.94 : 1)
         .offset(move)
         .contentShape(Circle())
-        .gesture(
+        .highPriorityGesture(
             DragGesture(minimumDistance: 0)
                 .onChanged { _ in app.beginPress(direction) }
                 .onEnded { _ in app.endPress() }
