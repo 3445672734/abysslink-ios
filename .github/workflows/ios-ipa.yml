@@ -113,6 +113,18 @@ jobs:
           path: ios/AbyssLink/AbyssLink-unsigned.ipa
           if-no-files-found: error
 
+      - name: Publish IPA to release
+        if: success()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete ios-latest --yes --cleanup-tag 2>/dev/null || true
+          gh release create ios-latest \
+            ios/AbyssLink/AbyssLink-unsigned.ipa \
+            --title "池鱼潜航 iOS 未签名 IPA (run ${{ github.run_number }})" \
+            --notes "未签名 IPA。用 Sideloadly / AltStore 以个人 Apple ID 签名后安装；免费签名 7 天有效。" \
+            --latest
+
       - name: Upload build log on failure
         if: failure()
         uses: actions/upload-artifact@v4
