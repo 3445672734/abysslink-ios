@@ -148,8 +148,12 @@ final class AppState: ObservableObject {
     @Published var controlMode: ControlMode = .manual
     @Published var toast: RobotNotice?
     @Published var crewMembers: [CrewMemberDraft]
+    /// 按压状态集中在这里：View 每秒重绘，放在 @State 里会和续租任务脱节。
+    @Published private(set) var pressedDirection: Direction?
 
     private let crewStore = CrewStore()
+    private var renewTask: Task<Void, Never>?
+    private var endPressTask: Task<Void, Never>?
 
     private var cancellables = Set<AnyCancellable>()
     private var lastGyroDirection: Direction?
@@ -199,6 +203,57 @@ final class AppState: ObservableObject {
     }
 
     // MARK: 控制
+
+    /// 按下方向键：立刻下发 MOVE，并每 0.5 秒续租一次看门狗。
+    func beginPress(_ direction: Direction) {
+        endPressTask?.cancel()
+        endPressTask = nil
+
+        if !link.state.isConnected {
+            if link.state.status == .disconnected || link.state.status == .error {
+                link.connect()
+                link.emit("正在建立链路，请稍候再按", tone: .warn)
+            }
+            return
+        }
+        guard pressedDirection != direction else { return }
+
+        pressedDirection = direction
+        if settings.settings.hapticsEnabled { Haptics.light() }
+        _ = link.press(direction)
+        startRenewing(direction)
+    }
+
+    /// 松手：先等 240ms，避免滚动/抖动导致的手势 end-begin 抖动打断运动。
+    func endPress() {
+        guard pressedDirection != nil else { return }
+        renewTask?.cancel()
+        renewTask = nil
+        endPressTask?.cancel()
+        endPressTask = Task { [weak self] in
+            try? await Task.sleep(nanoseconds: 240_000_000)
+            if Task.isCancelled { return }
+            await MainActor.run {
+                guard let self else { return }
+                self.pressedDirection = nil
+                self.link.release()
+            }
+        }
+    }
+
+    private func startRenewing(_ direction: Direction) {
+        renewTask?.cancel()
+        renewTask = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: 500_000_000)
+                if Task.isCancelled { return }
+                await MainActor.run {
+                    guard let self, self.pressedDirection == direction else { return }
+                    self.link.renewHold()
+                }
+            }
+        }
+    }
 
     func setControlMode(_ mode: ControlMode) {
         guard controlMode != mode else { return }

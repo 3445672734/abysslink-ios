@@ -4,8 +4,6 @@ import UIKit
 struct DriveView: View {
     @EnvironmentObject private var app: AppState
 
-    @State private var pressed: Direction?
-    @State private var renewTask: Task<Void, Never>?
     @State private var speed: Double = 60
     @State private var showConnectSheet = false
 
@@ -33,7 +31,7 @@ struct DriveView: View {
             }
         }
         .onDisappear {
-            stopPress()
+            app.endPress()
             app.onDriveDisappear()
         }
     }
@@ -226,7 +224,7 @@ struct DriveView: View {
     }
 
     private func discButton(_ direction: Direction, glyph: Glyph, move: CGSize) -> some View {
-        let active = link.state.activeDirection == direction
+        let active = app.pressedDirection == direction || link.state.activeDirection == direction
         return ZStack {
             discFace(active: active)
             AbyssGlyph(
@@ -237,12 +235,13 @@ struct DriveView: View {
             )
         }
         .frame(width: 58, height: 58)
+        .scaleEffect(active ? 0.94 : 1)
         .offset(move)
         .contentShape(Circle())
         .gesture(
             DragGesture(minimumDistance: 0)
-                .onChanged { _ in startPress(direction) }
-                .onEnded { _ in stopPress() }
+                .onChanged { _ in app.beginPress(direction) }
+                .onEnded { _ in app.endPress() }
         )
         .accessibilityLabel(direction.label)
     }
@@ -407,30 +406,6 @@ struct DriveView: View {
             }
             .frame(height: 10)
         }
-    }
-
-    private func startPress(_ direction: Direction) {
-        guard pressed == nil else { return }
-        pressed = direction
-        if app.settings.settings.hapticsEnabled { Haptics.light() }
-        _ = link.press(direction)
-        renewTask?.cancel()
-        renewTask = Task {
-            while !Task.isCancelled {
-                try? await Task.sleep(nanoseconds: 600_000_000)
-                await MainActor.run {
-                    if pressed == direction { link.renewHold() }
-                }
-            }
-        }
-    }
-
-    private func stopPress() {
-        renewTask?.cancel()
-        renewTask = nil
-        guard pressed != nil else { return }
-        pressed = nil
-        link.release()
     }
 }
 

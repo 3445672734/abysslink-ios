@@ -293,15 +293,23 @@ struct StatusDot: View {
 // MARK: - 触感
 
 enum Haptics {
+    // 复用同一个 generator：每次新建 + 不 prepare 时，首次触发经常被系统丢掉。
+    private static let pressGenerator = UIImpactFeedbackGenerator(style: .medium)
+    private static let heavyGenerator = UIImpactFeedbackGenerator(style: .heavy)
+    private static let notifyGenerator = UINotificationFeedbackGenerator()
+
     static func light() {
-        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        pressGenerator.prepare()
+        pressGenerator.impactOccurred(intensity: 1.0)
     }
 
     static func heavy() {
-        UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
+        heavyGenerator.prepare()
+        heavyGenerator.impactOccurred(intensity: 1.0)
     }
 
     static func success() {
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        notifyGenerator.prepare()
+        notifyGenerator.notificationOccurred(.success)
     }
 }
