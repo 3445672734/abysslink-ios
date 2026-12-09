@@ -87,7 +87,6 @@ struct LiquidBackground: View {
                         )
                         drawGlow(
                             canvas: &canvas,
-                            size: canvasSize,
                             center: CGPoint(
                                 x: canvasSize.width * 0.80 + cos(time * 0.08) * 30 + dragOffset.width * -0.06,
                                 y: canvasSize.height * 0.34 + sin(time * 0.06) * 24
@@ -97,7 +96,6 @@ struct LiquidBackground: View {
                         )
                         drawGlow(
                             canvas: &canvas,
-                            size: canvasSize,
                             center: CGPoint(
                                 x: canvasSize.width * 0.45 + sin(time * 0.05) * 34,
                                 y: canvasSize.height * 0.86 + cos(time * 0.09) * 20 + dragOffset.height * -0.05
@@ -137,7 +135,7 @@ struct LiquidBackground: View {
         .ignoresSafeArea()
     }
 
-    private func drawGlow(canvas: inout GraphicsContext, size: CGSize, center: CGPoint, radius: CGFloat, color: Color) {
+    private func drawGlow(canvas: inout GraphicsContext, center: CGPoint, radius: CGFloat, color: Color) {
         let rect = CGRect(x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2)
         canvas.fill(
             Path(ellipseIn: rect),
